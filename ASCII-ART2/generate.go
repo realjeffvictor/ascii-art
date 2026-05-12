@@ -1,25 +1,34 @@
 package main
 
-import (
-	"strings"
-)
+import "strings"
 
-func GenerateArt(text string, banner map[rune][]string) string {
+func GenerateArt(input string, bannerFile string) string {
+
+	chars, err := LoadBanner(bannerFile)
+	if err != nil {
+		return "Error: could not load banner file\n"
+	}
+
+	lines := SplitInput(input)
+
 	var result strings.Builder
-	word := SplitInput(text)
-	for i, words := range word {
-		if words == "" {
-			if i != len(word)-1 {
+
+	for lineIndex, line := range lines {
+
+		if line == "" {
+			if lineIndex < len(lines)-1 {
 				result.WriteString("\n")
 			}
 			continue
 		}
-		for row := 0; row < 8; row++ {
-			for _, ch := range words {
-				result.WriteString(banner[ch][row])
-			}
-			result.WriteString("\n")
+
+		rendered, err := RenderLine(line, chars)
+		if err != nil {
+			return err.Error() + "\n"
 		}
+
+		result.WriteString(rendered)
 	}
+
 	return result.String()
 }

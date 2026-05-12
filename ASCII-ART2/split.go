@@ -1,10 +1,7 @@
 package main
 
-import (
-	"strings"
-)
+import "strings"
 
 func SplitInput(input string) []string {
-	word := strings.Split(input, "\\n")
-	return word
+	return strings.Split(input, "\\n")
 }

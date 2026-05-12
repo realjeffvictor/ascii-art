@@ -1,14 +1,23 @@
 package main
 
-func RenderLine(text string, banner map[rune][]string) []string {
-	result := make([]string, 8)
-	if text == "" {
-		return result
-	}
+import "strings"
+
+func RenderLine(line string, chars map[rune][]string) (string, error) {
+	var result strings.Builder
+
 	for row := 0; row < 8; row++ {
-		for _, char := range text {
-			result[row] += banner[char][row]
+
+		for _, ch := range line {
+
+			if err := ValidateInput(ch, chars); err != nil {
+				return "", err
+			}
+
+			result.WriteString(chars[ch][row])
 		}
+
+		result.WriteString("\n")
 	}
-	return result
+
+	return result.String(), nil
 }

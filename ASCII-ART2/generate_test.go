@@ -1,59 +1,99 @@
 package main
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
-func TestGenerateArt(t *testing.T) {
-	// We must provide exactly 8 strings per character to match 
-	// the 'row < 8' loop in your GenerateArt function.
-	mockBanner := map[rune][]string{
-		'A': {
-			" line 1 ",
-			" line 2 ",
-			" line 3 ",
-			" line 4 ",
-			" line 5 ",
-			" line 6 ",
-			" line 7 ",
-			" line 8 ",
-		},
+func TestValidateInput(t *testing.T) {
+
+	chars := map[rune][]string{
+		'A': {"A"},
+		'B': {"B"},
+		' ': {" "},
 	}
 
 	tests := []struct {
 		name     string
-		input    string
-		expected string
+		input    rune
+		expected bool // true = valid, false = invalid
 	}{
-		{
-			name:  "Single character check",
-			input: "A",
-		},
-		{
-			name:  "Newline split check",
-			input: "A\\nA",
+		{"Valid letter A", 'A', true},
+		{"Valid space", ' ', true},
+		{"Invalid non-ASCII", 'é', false},
+		{"Missing in banner", 'Z', false},
+	}
+
+	for _, test := range tests {
+
+		err := ValidateInput(test.input, chars)
+
+		if test.expected && err != nil {
+			t.Errorf("%s: expected valid but got error %v", test.name, err)
+		}
+
+		if !test.expected && err == nil {
+			t.Errorf("%s: expected error but got none (%s)", test.name, string(test.input))
+		}
+	}
+}
+
+func TestSplitInput(t *testing.T) {
+
+	input := "Hello\\nWorld"
+	expected := []string{"Hello", "World"}
+
+	result := SplitInput(input)
+
+	if len(result) != len(expected) {
+		t.Fatalf("expected %d lines but got %d", len(expected), len(result))
+	}
+
+	for i := range expected {
+		if result[i] != expected[i] {
+			t.Errorf("expected %s but got %s", expected[i], result[i])
+		}
+	}
+}
+
+func TestRenderLine(t *testing.T) {
+
+	chars := map[rune][]string{
+		'A': {
+			"A1",
+			"A2",
+			"A3",
+			"A4",
+			"A5",
+			"A6",
+			"A7",
+			"A8",
 		},
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := GenerateArt(tt.input, mockBanner)
+	result, err := RenderLine("A", chars)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
 
-			// Validation logic
-			if tt.input == "A" {
-				if !strings.Contains(result, "line 1") || !strings.Contains(result, "line 8") {
-					t.Errorf("Test %s: Output does not contain expected banner rows", tt.name)
-				}
-			}
+	expected :=
+		"A1\n" +
+			"A2\n" +
+			"A3\n" +
+			"A4\n" +
+			"A5\n" +
+			"A6\n" +
+			"A7\n" +
+			"A8\n"
 
-			if tt.input == "A\\nA" {
-				// Count occurrences of "line 1" to ensure it printed twice (for two 'A's)
-				count := strings.Count(result, "line 1")
-				if count != 2 {
-					t.Errorf("Test %s: Expected 2 instances of 'A' output, got %d", tt.name, count)
-				}
-			}
-		})
+	if result != expected {
+		t.Errorf("RenderLine output mismatch")
+	}
+}
+
+func TestGenerateArt(t *testing.T) {
+
+	// This assumes you have standard.txt available
+	result := GenerateArt("A", "standard.txt")
+
+	if result == "" {
+		t.Errorf("expected output but got empty string")
 	}
 }

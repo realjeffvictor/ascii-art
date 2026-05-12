@@ -2,26 +2,21 @@ package main
 
 import (
 	"fmt"
+	"os"
 )
 
-func Process(input string, bannerName string) {
-	// 1. Load the banner
-	bannerMap, err := LoadBanner(bannerName)
-	if err != nil {
-		// If banner fails, we could print "errors" or a specific message
+func Process() {
+	args := os.Args
+
+	if len(args) != 3 {
+		fmt.Println("Usage: go run . [STRING] [BANNER]")
 		return
 	}
 
-	// 2. Validate the input characters
-	_, valErr := ValidateInput(input)
-	if valErr != nil {
-		// Matches the behavior in your screenshots
-		return
-	}
+	input := args[1]
+	banner := args[2] + ".txt"
 
-	// 3. Generate the ASCII art
-	output := GenerateArt(input, bannerMap)
+	result := GenerateArt(input, banner)
 
-	// 4. Final Output
-	fmt.Print(output)
+	fmt.Print(result)
 }

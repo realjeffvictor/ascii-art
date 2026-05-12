@@ -1,30 +1,28 @@
 package main
 
 import (
-	"errors"
 	"os"
 	"strings"
 )
 
 func LoadBanner(filename string) (map[rune][]string, error) {
-	fontMap := make(map[rune][]string)
 	data, err := os.ReadFile(filename)
 	if err != nil {
 		return nil, err
 	}
 
-	if len(data) == 0 {
-		return fontMap, errors.New("default")
-	}
-
 	lines := strings.Split(string(data), "\n")
-	if len(lines) < 855 {
-		return fontMap, errors.New("default")
+
+	chars := make(map[rune][]string)
+
+	ascii := 32
+
+	for i := 1; i < len(lines); i += 9 {
+		if i+8 <= len(lines) {
+			chars[rune(ascii)] = lines[i : i+8]
+			ascii++
+		}
 	}
 
-	for char := ' '; char <= '~'; char++ {
-		begin := (int(char) - 32) * 9
-		fontMap[char] = lines[begin+1 : begin+9]
-	}
-	return fontMap, nil
+	return chars, nil
 }

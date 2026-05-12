@@ -1,21 +1,18 @@
 package main
 
-import (
-	"fmt"
-	"os"
-)
+import "fmt"
 
-func ValidateInput(input string) (rune, error) {
-	for _, char := range input {
-		// Checks if the character is outside the printable ASCII range (32 to 126)
-		if char < ' ' || char > '~' {
-			// Print the error message directly to the terminal
-			fmt.Fprintf(os.Stderr, "Error: input contains non-ASCII character: %q\n", char)
-			
-			// Return the specific character and an error for the controller to handle
-			return char, fmt.Errorf("invalid character: %v", char)
-		}
+func ValidateInput(ch rune, chars map[rune][]string) error {
+
+	if ch < 32 || ch > 126 {
+		return fmt.Errorf("Error: non-ASCII character detected: %q", ch)
 	}
-	// Return 0 and nil if every character is valid
-	return 0, nil
+
+	_, exists := chars[ch]
+
+	if !exists {
+		return fmt.Errorf("Error: character not found in banner: %q", ch)
+	}
+
+	return nil
 }
